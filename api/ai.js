@@ -1,6 +1,6 @@
 /* global process */
 // Vercel serverless function — keeps GEMINI_API_KEY on the server (Gemini free tier).
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const SYSTEM = `You are Expensio's friendly money coach for an Indian user. Amounts are in rupees (₹).
 Rules:
