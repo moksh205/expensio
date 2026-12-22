@@ -1,17 +1,18 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Plus, BarChart3, User } from "lucide-react";
+import { Home, Plus, BarChart3, User, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function BottomNav() {
   const location = useLocation();
 
   // Only on the 4 main tabs (hidden on login, reset, update password, 404)
-  if (!["/", "/add", "/history", "/profile"].includes(location.pathname)) return null;
+  if (!["/", "/add", "/history", "/insights", "/profile"].includes(location.pathname)) return null;
 
   const navItems = [
     { path: "/", label: "Home", Icon: Home },
     { path: "/history", label: "History", Icon: BarChart3 },
     { path: "/add", label: "Add", Icon: Plus, primary: true },
+    { path: "/insights", label: "AI", Icon: Sparkles },
     { path: "/profile", label: "Profile", Icon: User },
   ];
 

@@ -11,6 +11,7 @@ import { parseDate } from "./expenseUtils";
 const Home = lazy(() => import("./pages/Home"));
 const AddExpense = lazy(() => import("./pages/AddExpense"));
 const History = lazy(() => import("./pages/History"));
+const Insights = lazy(() => import("./pages/Insights"));
 const Profile = lazy(() => import("./pages/Profile"));
 const LoginSignup = lazy(() => import("./pages/LoginSignup"));
 const UpdatePassword = lazy(() => import("./pages/UpdatePassword"));
@@ -208,6 +209,11 @@ function App() {
               <Route
                 path="/history"
                 element={<History expenses={expenses} onDelete={deleteExpense}/>}
+              />
+
+              <Route
+                path="/insights"
+                element={<Insights expenses={expenses} />}
               />
 
               <Route

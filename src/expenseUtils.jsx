@@ -110,3 +110,33 @@ export const parseDate = (exp) => {
   }
   return new Date(raw);
 };
+
+// 🔹 Compact summary of spending for the AI (no raw dump, keeps cost low)
+export const buildAiSummary = (expenses = []) => {
+  const now = new Date();
+  const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const months = {};
+  const recent = [];
+  for (const e of expenses) {
+    const d = parseDate(e);
+    if (isNaN(d.getTime())) continue;
+    const amt = Number(e.amount) || 0;
+    const cat = normalizeCategory(e);
+    const m = (months[monthKey(d)] ||= { total: 0, count: 0, byCategory: {} });
+    m.total += amt;
+    m.count += 1;
+    m.byCategory[cat] = Math.round(((m.byCategory[cat] || 0) + amt) * 100) / 100;
+    recent.push({ d, amt, cat, note: e.note || "", pay: e.payment_method || "Online" });
+  }
+  Object.values(months).forEach((m) => (m.total = Math.round(m.total * 100) / 100));
+  const keys = Object.keys(months).sort().slice(-4);
+  return {
+    today: now.toISOString().slice(0, 10),
+    currentMonth: monthKey(now),
+    months: Object.fromEntries(keys.map((k) => [k, months[k]])),
+    recentExpenses: recent
+      .sort((a, b) => b.d - a.d)
+      .slice(0, 60)
+      .map((r) => ({ date: r.d.toISOString().slice(0, 10), amount: r.amt, category: r.cat, note: r.note.slice(0, 40), payment: r.pay })),
+  };
+};
