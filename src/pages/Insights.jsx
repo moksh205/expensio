@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, TrendingUp, TrendingDown, PiggyBank, MessageCircle, Send, RefreshCw, Lightbulb, Wand2 } from "lucide-react";
+import { Sparkles, TrendingUp, TrendingDown, PiggyBank, MessageCircle, Send, RefreshCw, Lightbulb, Wand2, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import SEO from "../components/SEO";
 import ThemeToggle from "../components/ThemeToggle";
 import { buildAiSummary, getCategoryStyle, normalizeCategory, parseDate } from "../expenseUtils";
@@ -21,6 +21,25 @@ const callAi = async (mode, summary, question) => {
 
 const toLines = (text) =>
   text.split("\n").map((l) => l.replace(/^\s*[-•*]\s*/, "").replace(/\*\*/g, "").trim()).filter(Boolean);
+
+const STYLES = {
+  good: { Icon: CheckCircle2, chip: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400", bar: "bg-emerald-500" },
+  warn: { Icon: AlertTriangle, chip: "bg-amber-500/15 text-amber-600 dark:text-amber-400", bar: "bg-amber-500" },
+  info: { Icon: Info, chip: "bg-blue-500/12 text-blue-600 dark:text-blue-400", bar: "bg-blue-500" },
+  tip: { Icon: Lightbulb, chip: "bg-accent-soft text-accent", bar: "bg-accent" },
+};
+
+const parseCards = (text) =>
+  toLines(text).map((l) => {
+    const [type, title, ...rest] = l.split("|").map((p) => p.trim());
+    if (rest.length && STYLES[type.toLowerCase()]) return { type: type.toLowerCase(), title, body: rest.join(" | ") };
+    return { type: "tip", title: "", body: l };
+  });
+
+const Money = ({ text }) =>
+  text.split(/(₹\s?[\d,]+(?:\.\d+)?)/g).map((p, i) =>
+    /^₹/.test(p) ? <strong key={i} className="font-bold tabular-nums text-accent">{p}</strong> : p
+  );
 
 const cacheGet = (k) => { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } };
 const cacheSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } };
@@ -95,29 +114,36 @@ const Skeleton = () => (
   </div>
 );
 
-function Results({ lines, Icon }) {
+function Results({ cards }) {
   return (
-    <ul className="space-y-2.5">
-      {lines.map((l, i) => (
-        <motion.li
-          key={i}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.07 }}
-          className="flex gap-3 rounded-2xl bg-surface-2 p-3.5 text-sm leading-relaxed"
-        >
-          <span className="w-7 h-7 shrink-0 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
-            <Icon size={14} />
-          </span>
-          <span className="pt-0.5">{l}</span>
-        </motion.li>
-      ))}
+    <ul className="space-y-3">
+      {cards.map((c, i) => {
+        const st = STYLES[c.type];
+        return (
+          <motion.li
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            className="card rounded-3xl p-4 flex gap-3.5 relative overflow-hidden"
+          >
+            <span className={`absolute left-0 top-4 bottom-4 w-1 rounded-r-full ${st.bar}`} />
+            <span className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${st.chip}`}>
+              <st.Icon size={18} />
+            </span>
+            <div className="min-w-0">
+              {c.title && <p className="font-semibold leading-snug">{c.title}</p>}
+              <p className={`text-sm leading-relaxed ${c.title ? "text-muted mt-0.5" : ""}`}><Money text={c.body} /></p>
+            </div>
+          </motion.li>
+        );
+      })}
     </ul>
   );
 }
 
-function Report({ mode, expenses, title, desc, cta, Icon, ResultIcon }) {
-  const cacheKey = `ai:${mode}:${expenses.length}:${expenses[0]?.id ?? ""}`;
+function Report({ mode, expenses, title, desc, cta, Icon }) {
+  const cacheKey = `ai2:${mode}:${expenses.length}:${expenses[0]?.id ?? ""}`;
   const [state, setState] = useState(() => ({ loading: false, text: cacheGet(cacheKey), error: "" }));
 
   const run = async () => {
@@ -151,7 +177,7 @@ function Report({ mode, expenses, title, desc, cta, Icon, ResultIcon }) {
       {state.loading && <Skeleton />}
       {state.text && !state.loading && (
         <>
-          <Results lines={toLines(state.text)} Icon={ResultIcon} />
+          <Results cards={parseCards(state.text)} />
           <button onClick={run} className="mt-4 mx-auto flex items-center gap-1.5 text-xs font-semibold text-muted min-h-11 px-4 active:scale-95 transition-transform">
             <RefreshCw size={13} /> Refresh
           </button>
@@ -215,7 +241,7 @@ function Chat({ expenses }) {
           ) : (
             <div key={i} className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3 text-sm leading-relaxed space-y-1.5">
               {toLines(m.text).map((l, j) => (
-                <p key={j} className="flex gap-2"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />{l}</p>
+                <p key={j} className="flex gap-2"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" /><span><Money text={l} /></span></p>
               ))}
             </div>
           )
@@ -296,11 +322,11 @@ export default function Insights({ expenses = [] }) {
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
           {tab === "insights" && (
-            <Report key={dataKey} mode="insights" expenses={expenses} Icon={TrendingUp} ResultIcon={Lightbulb}
+            <Report key={dataKey} mode="insights" expenses={expenses} Icon={TrendingUp}
               title="Spending insights" desc="Spot patterns, big purchases and how this month compares." cta="Analyse my spending" />
           )}
           {tab === "tips" && (
-            <Report key={dataKey} mode="tips" expenses={expenses} Icon={PiggyBank} ResultIcon={PiggyBank}
+            <Report key={dataKey} mode="tips" expenses={expenses} Icon={PiggyBank}
               title="Budget tips" desc="Get a realistic budget and where you can save." cta="Get budget tips" />
           )}
           {tab === "ask" && <Chat expenses={expenses} />}
