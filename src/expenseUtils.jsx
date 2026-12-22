@@ -4,7 +4,6 @@ import {
   ShoppingBag, Fuel, Pill, Ticket
 } from "lucide-react";
 
-// 🔹 Single source of truth for categories (used by Add, Home, History)
 export const CATEGORIES = [
   { name: "Food", Icon: Utensils, color: "orange" },
   { name: "Ride", Icon: Bike, color: "blue" },
@@ -37,7 +36,6 @@ const COLOR_CLASSES = {
   gray: { chip: "text-slate-600 bg-slate-500/12 dark:text-slate-300", ring: "ring-slate-500", bar: "bg-slate-500" },
 };
 
-// 🔹 Look up icon + colors for a category name
 export const getCategoryStyle = (name, size = 18) => {
   const cat = CATEGORIES.find((c) => c.name === name) || CATEGORIES[CATEGORIES.length - 1];
   const classes = COLOR_CLASSES[cat.color];
@@ -63,7 +61,6 @@ const KEYWORDS = [
   ["Entertainment", ["movie", "ticket", "entertain", "netflix"]],
 ];
 
-// 🔹 Use the saved category; only guess from the note for "Other" / old data
 export const normalizeCategory = (exp) => {
   if (!exp) return "Other";
   const category = String(exp.category || "").trim();
@@ -77,7 +74,7 @@ export const normalizeCategory = (exp) => {
   return "Other";
 };
 
-// 🔹 Order categories by recent usage ("frecency"): each use counts,
+// Order categories by recent usage ("frecency"): each use counts,
 // recent uses count more (weight halves every 14 days). Unused ones keep
 // their default order, and "Other" always stays last.
 export const sortCategoriesByUsage = (expenses = []) => {
@@ -100,7 +97,7 @@ export const sortCategoriesByUsage = (expenses = []) => {
   });
 };
 
-// 🔹 Parse a DB/guest timestamp. Supabase "timestamp" columns come back
+// Parse a DB/guest timestamp. Supabase "timestamp" columns come back
 // without a timezone, so treat those as UTC (that's how they were saved).
 export const parseDate = (exp) => {
   const raw = exp?.created_at || exp?.date;
@@ -111,7 +108,6 @@ export const parseDate = (exp) => {
   return new Date(raw);
 };
 
-// 🔹 Compact summary of spending for the AI (no raw dump, keeps cost low)
 export const buildAiSummary = (expenses = []) => {
   const now = new Date();
   const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;

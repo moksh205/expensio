@@ -3,11 +3,9 @@ import { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { HelmetProvider } from 'react-helmet-async';
 import BottomNav from "./components/BottomNav";
 
-// 🔥 Supabase
 import { supabase } from "./supabase";
 import { parseDate } from "./expenseUtils";
 
-// ✅ PERFORMANCE: Lazy load page components to enable Route-Level Code Splitting
 const Home = lazy(() => import("./pages/Home"));
 const AddExpense = lazy(() => import("./pages/AddExpense"));
 const History = lazy(() => import("./pages/History"));
@@ -18,7 +16,6 @@ const UpdatePassword = lazy(() => import("./pages/UpdatePassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-// 🔹 Gold loader + wordmark that matches the theme while chunks download
 const PageLoader = () => (
   <div className="min-h-screen bg-bg flex flex-col items-center justify-center gap-4 pb-20" role="status" aria-label="Loading">
     <div className="w-9 h-9 border-[3px] border-accent-soft border-t-accent rounded-full animate-spin" />
@@ -26,7 +23,6 @@ const PageLoader = () => (
   </div>
 );
 
-// 🔹 Safe read of guest data (bad JSON won't crash the app)
 const readGuestData = () => {
   try {
     return JSON.parse(localStorage.getItem("guest_expenses")) || [];
@@ -35,7 +31,7 @@ const readGuestData = () => {
   }
 };
 
-// 🔥 SYNC FUNCTION (CORE FEATURE) — keeps date + payment method,
+// SYNC FUNCTION (CORE FEATURE) — keeps date + payment method,
 // and only clears local data if the upload actually worked
 const syncGuestData = async (userId) => {
   const guestData = readGuestData();
@@ -67,7 +63,6 @@ function App() {
   const [expenses, setExpenses] = useState([]);
   const [user, setUser] = useState(null);
 
-  // 🔥 Get logged-in user
   useEffect(() => {
     const getUser = async () => {
       const { data } = await supabase.auth.getUser();
@@ -88,18 +83,16 @@ function App() {
   const syncingRef = useRef(null);
   const userId = user?.id;
 
-  // 🔥 Fetch expenses (DB OR Guest) — also syncs guest data on any login
   useEffect(() => {
     let cancelled = false;
 
     const fetchExpenses = async () => {
       if (!userId) {
-        // 🟡 Guest → load from localStorage
         setExpenses(readGuestData().reverse());
         return;
       }
 
-      // 🔥 sync guest data first — every run waits on the SAME sync,
+      // sync guest data first — every run waits on the SAME sync,
       // so it never uploads twice and the fetch always sees synced rows
       if (!syncingRef.current) {
         syncingRef.current = syncGuestData(userId).finally(() => {
@@ -108,7 +101,6 @@ function App() {
       }
       await syncingRef.current;
 
-      // 🟢 Logged-in → load from DB
       const { data, error } = await supabase
         .from("expenses")
         .select("*")
@@ -128,22 +120,19 @@ function App() {
     };
   }, [userId]);
 
-  // ✅ add expense (UI only)
   const addExpense = (expense) => {
     setExpenses((prev) => [expense, ...prev]);
   };
 
-  // 🔥 delete (guest + user)
   const deleteExpense = async (id) => {
     if (!user) {
-      // 🟡 Guest delete
       const updated = readGuestData().filter((e) => e.id !== id);
       localStorage.setItem("guest_expenses", JSON.stringify(updated));
       setExpenses(updated.reverse());
       return true;
     }
 
-    // 🟢 DB delete — only remove from UI if the DB delete worked
+    // DB delete — only remove from UI if the DB delete worked
     const { error } = await supabase.from("expenses").delete().eq("id", id);
     if (error) {
       console.error("Error deleting:", error.message);
@@ -153,7 +142,6 @@ function App() {
     return true;
   };
 
-  // 🔥 reset (guest + user)
   const resetData = async () => {
     if (!user) {
       localStorage.removeItem("guest_expenses");
@@ -170,26 +158,21 @@ function App() {
     return true;
   };
 
-  // 🔥 login (guest sync + fetch happen in the effect above)
   const handleLogin = (supabaseUser) => {
     setUser(supabaseUser);
   };
 
-  // 🔥 logout
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
   };
 
   return (
-    // ✅ FIX: HelmetProvider wraps the entire app architecture
     <HelmetProvider>
       <BrowserRouter>
         <div className="bg-bg text-fg min-h-screen">
           
-          {/* ✅ PERFORMANCE: Suspense wrapper catches lazy-loaded components */}
           <Suspense fallback={<PageLoader />}>
-            {/* ✅ FIX: Routes now ONLY contains Route components */}
             <Routes>
               <Route
                 path="/"
@@ -245,7 +228,6 @@ function App() {
             </Routes>
           </Suspense>
 
-          {/* Persistent UI outside Suspense ensures bottom nav never flashes */}
           <BottomNav />
         </div>
       </BrowserRouter>

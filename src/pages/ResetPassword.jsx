@@ -17,7 +17,6 @@ export default function ResetPassword() {
   const [sent, setSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
-  // Resend timer
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);

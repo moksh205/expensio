@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// 🔹 Browser's install prompt is saved here. It can fire before any page
+// Browser's install prompt is saved here. It can fire before any page
 // mounts, so it is caught at startup (see listenForInstall in main.jsx).
 let deferredPrompt = null;
 const listeners = new Set();
@@ -15,7 +15,7 @@ export const isIOS = () =>
 
 export function listenForInstall() {
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // keep it for our own button
+    e.preventDefault();
     deferredPrompt = e;
     notify();
   });
@@ -25,7 +25,6 @@ export function listenForInstall() {
   });
 }
 
-// 🔹 Hook for the install button
 export function useInstallPrompt() {
   const [, rerender] = useState(0);
 
@@ -35,11 +34,10 @@ export function useInstallPrompt() {
     return () => listeners.delete(fn);
   }, []);
 
-  // Returns "accepted" | "dismissed" | "unavailable"
   const install = async () => {
     if (!deferredPrompt) return "unavailable";
     const prompt = deferredPrompt;
-    deferredPrompt = null; // a prompt can only be used once
+    deferredPrompt = null;
     prompt.prompt();
     const { outcome } = await prompt.userChoice;
     notify();

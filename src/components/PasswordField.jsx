@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Lock, Eye, EyeOff } from "lucide-react";
 
-// 🔹 0–4 score: length, mixed case, number, symbol
 const passwordStrength = (pw = "") => {
   if (!pw) return { score: 0, label: "" };
   let score = 0;

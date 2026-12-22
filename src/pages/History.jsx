@@ -40,7 +40,6 @@ export default function History({ expenses = [], onDelete }) {
   const matchesPayment = (exp) => paymentFilter === "All" || (exp.payment_method || "Online") === paymentFilter;
   const matchesCategory = (exp) => activeCategory === "All" || exp.normalized === activeCategory;
 
-  // Month + payment (ignores category) → used for the "Top categories" card
   const monthPaymentExpenses = useMemo(
     () => processedExpenses.filter((e) => inMonth(e, selectedMonth, selectedYear) && matchesPayment(e)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -70,7 +69,6 @@ export default function History({ expenses = [], onDelete }) {
   const sum = (list) => list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const monthTotal = sum(filteredExpenses);
 
-  // Same filters, previous month → "vs last month"
   const prevM = selectedMonth === 0 ? 11 : selectedMonth - 1;
   const prevY = selectedMonth === 0 ? selectedYear - 1 : selectedYear;
   const prevTotal = sum(processedExpenses.filter((e) => inMonth(e, prevM, prevY) && matchesPayment(e) && matchesCategory(e)));
@@ -97,7 +95,6 @@ export default function History({ expenses = [], onDelete }) {
     }
   };
 
-  // "Today" / "Yesterday" / "Mon, 27 Oct"
   const formatDay = (date) => {
     const yest = new Date(now);
     yest.setDate(now.getDate() - 1);
@@ -106,7 +103,6 @@ export default function History({ expenses = [], onDelete }) {
     return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
   };
 
-  // One bar per day of the selected month (respects all filters)
   const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
   const dailyData = Array.from({ length: daysInMonth }, (_, i) => {
     const day = i + 1;
@@ -129,7 +125,6 @@ export default function History({ expenses = [], onDelete }) {
         description="View and analyze your expense history with smart filters."
       />
 
-      {/* Header — original "Timeline / Activity." with total box */}
       <header className="flex items-center justify-between mb-6 gap-3 px-1">
         <div>
           <p className={label}>Timeline</p>
@@ -143,7 +138,6 @@ export default function History({ expenses = [], onDelete }) {
         </div>
       </header>
 
-      {/* Month switcher — centered pill */}
       <div className="card rounded-full flex items-center justify-between p-1 mx-auto max-w-[260px] mb-4">
         <button onClick={() => handleMonthChange("prev")} aria-label="Previous month" className="w-11 h-11 rounded-full text-muted hover:text-fg hover:bg-surface-2 flex items-center justify-center transition-colors active:scale-95">
           <ChevronLeft size={18} />
@@ -157,7 +151,6 @@ export default function History({ expenses = [], onDelete }) {
         </button>
       </div>
 
-      {/* Daily chart */}
       <section className="card rounded-[2rem] p-5 mb-3">
         <div className="flex items-baseline justify-between">
           <p className={label}>Daily spend</p>
@@ -180,7 +173,6 @@ export default function History({ expenses = [], onDelete }) {
         />
       </section>
 
-      {/* Sticky filters */}
       <div className="sticky z-30 -mx-4 px-4 py-2 bg-bg/80 backdrop-blur-xl" style={{ top: "env(safe-area-inset-top)" }}>
         <div className="flex items-center gap-2">
           <div className="relative flex flex-1 p-1 bg-surface-2 rounded-full">
@@ -246,7 +238,6 @@ export default function History({ expenses = [], onDelete }) {
         </div>
       </div>
 
-      {/* Transactions List */}
       <AnimatePresence mode="popLayout">
         {dates.length === 0 ? (
           <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card border-dashed mt-4 p-8 text-center">
@@ -274,21 +265,18 @@ export default function History({ expenses = [], onDelete }) {
               return (
                 <motion.section layout key={date} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
 
-                  {/* Date Group Header */}
                   <div className="flex items-center mb-3">
                     <h2 className="px-3 py-1.5 rounded-lg bg-surface-2 border border-line text-xs font-semibold uppercase tracking-[0.14em] text-muted">{formatDay(displayDate)}</h2>
                     <div className="h-px flex-1 mx-3 bg-linear-to-r from-line to-transparent" aria-hidden="true" />
                     <span className="text-sm font-medium text-muted tabular-nums">{inr(grouped[date].total)}</span>
                   </div>
 
-                  {/* One card per day, rows divided */}
                   <div className="space-y-2.5">
                     <AnimatePresence mode="popLayout" initial={false}>
                       {grouped[date].items.map((item) => {
                         const categoryData = getCategoryStyle(item.normalized);
                         const isCash = item.payment_method === "Cash";
 
-                        // Universal stable ID for mapping, selection, and deletion
                         const stableId = item.id || item.created_at || item.date;
                         const isSelected = selectedId === stableId;
 

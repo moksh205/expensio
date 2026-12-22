@@ -43,13 +43,12 @@ export default function LoginSignup({ onLogin }) {
 
         if (error) throw error;
 
-        // 🔥 Detect existing user
         if (data.user && data.user.identities?.length === 0) {
           showToast("Account already exists. Please login.");
           return;
         }
 
-        // 🔥 Email confirmation is on → no session yet, so don't pretend we're logged in
+        // Email confirmation is on → no session yet, so don't pretend we're logged in
         if (!data.session) {
           showToast("Check your email to confirm your account");
           setIsSignup(false);
@@ -104,7 +103,6 @@ export default function LoginSignup({ onLogin }) {
         title={isSignup ? "Create account" : "Welcome back"}
         subtitle={isSignup ? "Sync your expenses safely across every device." : "Log in to see your expenses on any device."}
       >
-        {/* Sign up / Log in switch */}
         <div className="relative flex p-1 bg-surface-2 rounded-full mb-4" role="tablist" aria-label="Account">
           {[{ v: true, t: "Sign up" }, { v: false, t: "Log in" }].map(({ v, t }) => (
             <button
@@ -127,7 +125,6 @@ export default function LoginSignup({ onLogin }) {
           }}
           noValidate
         >
-          {/* Email */}
           <div>
             <label htmlFor="loginEmail" className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted mb-2 px-1">Email</label>
             <div className="relative">
@@ -144,7 +141,6 @@ export default function LoginSignup({ onLogin }) {
             </div>
           </div>
 
-          {/* Password */}
           <PasswordField
             id="loginPassword"
             label="Password"
@@ -154,7 +150,6 @@ export default function LoginSignup({ onLogin }) {
             showStrength={isSignup}
           />
 
-          {/* 🔥 Forgot Password → its own page (email carried over) */}
           {!isSignup && (
             <div className="text-right -mt-2">
               <Link

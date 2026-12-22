@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 export default function BottomNav() {
   const location = useLocation();
 
-  // Only on the 4 main tabs (hidden on login, reset, update password, 404)
   if (!["/", "/add", "/history", "/insights", "/profile"].includes(location.pathname)) return null;
 
   const navItems = [

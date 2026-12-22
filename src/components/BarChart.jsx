@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 
-// 🔹 Single-series bar chart (dataviz rules: one color, 4px rounded data-end
+// Single-series bar chart (dataviz rules: one color, 4px rounded data-end
 // anchored to the baseline, 2px gaps, tooltip on hover/tap/arrow keys,
 // hidden data table for screen readers).
 // data: [{ key, label, value, tip }]  — `label` shows under the bar if `showLabel(i)`.
@@ -17,7 +17,6 @@ export default function BarChart({
   const ref = useRef(null);
   const max = Math.max(...data.map((d) => d.value), 1);
 
-  // Whole chart is the hit target — pick the bar under the pointer
   const pick = (clientX) => {
     const r = ref.current.getBoundingClientRect();
     const i = Math.floor(((clientX - r.left) / r.width) * data.length);
@@ -35,7 +34,6 @@ export default function BarChart({
 
   return (
     <div className="relative">
-      {/* Tooltip */}
       <div className="h-7 relative" aria-live="polite">
         {shown && (
           <div
@@ -78,7 +76,6 @@ export default function BarChart({
         })}
       </div>
 
-      {/* Baseline labels (selective, never on every bar of a dense chart) */}
       <div className="flex mt-1.5" style={{ gap: data.length > 14 ? 2 : 6 }} aria-hidden="true">
         {data.map((d, i) => (
           <span key={d.key} className={`flex-1 text-center text-xs tabular-nums ${d.key === highlightKey ? "text-fg font-semibold" : "text-muted"}`}>
@@ -87,7 +84,6 @@ export default function BarChart({
         ))}
       </div>
 
-      {/* Table view for screen readers */}
       <table className="sr-only">
         <caption>{title}</caption>
         <tbody>

@@ -26,7 +26,7 @@ export default function AddExpense({ addExpense, expenses = [] }) {
     { name: "Cash", Icon: Wallet, tone: "text-cash dark:text-emerald-400" },
   ];
 
-  // 🔥 Most-used recent categories first. Order is fixed while you're on the
+  // Most-used recent categories first. Order is fixed while you're on the
   // page (no jumping after save); it only fills in once expenses finish loading.
   const [order, setOrder] = useState(() => sortCategoriesByUsage(expenses));
   const [orderReady, setOrderReady] = useState(expenses.length > 0);
@@ -142,7 +142,6 @@ export default function AddExpense({ addExpense, expenses = [] }) {
         Quick Add<span className="text-accent">.</span>
       </h1>
 
-      {/* Amount — big, centered, underline (original layout) */}
       <section className="mt-8 mb-8 flex flex-col items-center">
         <label htmlFor="amount" className={label}>Transaction amount</label>
         <div className="mt-4 w-full max-w-[280px] flex items-baseline justify-center gap-1 border-b-2 border-line focus-within:border-accent transition-colors pb-2">
@@ -168,7 +167,6 @@ export default function AddExpense({ addExpense, expenses = [] }) {
         </div>
       </section>
 
-      {/* Payment method */}
       <div className="grid grid-cols-2 gap-3 mb-6">
         {paymentOptions.map(({ name, Icon, tone }) => {
           const isActive = paymentMethod === name;
@@ -188,7 +186,6 @@ export default function AddExpense({ addExpense, expenses = [] }) {
         })}
       </div>
 
-      {/* Category — 2-column grid with names, most used first */}
       <div className="flex items-baseline justify-between px-1 mb-3">
         <h2 className={label}>Category</h2>
         {orderReady && <p className="text-xs text-muted">Most used first</p>}
@@ -221,7 +218,6 @@ export default function AddExpense({ addExpense, expenses = [] }) {
         })}
       </div>
 
-      {/* Note */}
       <label htmlFor="note" className={`block ${label} px-1 mb-2`}>
         Note {selectedCategory === "Other"
           ? <span className="normal-case tracking-normal text-red-500">· required</span>
@@ -241,7 +237,6 @@ export default function AddExpense({ addExpense, expenses = [] }) {
         />
       </div>
 
-      {/* Save — fixed just above the bottom nav */}
       <div className="fixed inset-x-0 z-40 flex justify-center px-4 pointer-events-none" style={{ bottom: "calc(env(safe-area-inset-bottom) + 5.75rem)" }}>
         <div className="w-full max-w-[380px] pointer-events-auto">
           <AnimatePresence>

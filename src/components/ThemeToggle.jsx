@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// 🔹 Flips the "dark" class on <html> and remembers the choice
 export default function ThemeToggle({ className = "" }) {
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
 
@@ -13,7 +12,7 @@ export default function ThemeToggle({ className = "" }) {
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch {
-      // storage blocked → theme still works for this visit
+      // storage blocked; theme still applies this visit
     }
     setIsDark(next);
   };

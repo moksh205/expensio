@@ -17,7 +17,6 @@ export default function UpdatePassword() {
   const [done, setDone] = useState(false);
   const navigate = useNavigate();
 
-  // 🔥 Check if reset session exists (reset link, or already logged in)
   useEffect(() => {
     const checkSession = async () => {
       const { data } = await supabase.auth.getSession();
@@ -27,7 +26,6 @@ export default function UpdatePassword() {
     checkSession();
   }, []);
 
-  // After success, go home automatically
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => navigate("/"), 2500);
@@ -63,7 +61,6 @@ export default function UpdatePassword() {
     }
   };
 
-  // 🔄 Loading state
   if (validSession === null) {
     return (
       <div className="min-h-dvh flex items-center justify-center">
@@ -72,7 +69,6 @@ export default function UpdatePassword() {
     );
   }
 
-  // ❌ Expired / invalid link
   if (!validSession) {
     return (
       <AuthShell
@@ -97,7 +93,6 @@ export default function UpdatePassword() {
     );
   }
 
-  // ✅ Done
   if (done) {
     return (
       <AuthShell
@@ -116,7 +111,6 @@ export default function UpdatePassword() {
     );
   }
 
-  // ✏️ Form
   return (
     <>
       <SEO title="Update password - Expensio" description="Set a new password for your Expensio account." />
@@ -150,7 +144,6 @@ export default function UpdatePassword() {
             error={errors.confirm}
           />
 
-          {/* Checklist */}
           <ul className="space-y-1.5 px-1" aria-label="Password requirements">
             {rules.map(({ ok, text }) => (
               <li key={text} className={`flex items-center gap-2 text-xs ${ok ? "text-emerald-700 dark:text-emerald-400" : "text-muted"}`}>

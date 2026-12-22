@@ -24,7 +24,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
   const navigate = useNavigate();
   const { installed, install } = useInstallPrompt();
 
-  // 🔹 Install as app (native prompt, or how-to tip where there is none)
   const handleInstall = async () => {
     const result = await install();
     if (result === "accepted") triggerToast("Expensio installed", "success");
@@ -38,7 +37,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
     }
   };
 
-  // 🔹 Opens the custom modal and resolves true/false
   const askConfirm = (message) =>
     new Promise((resolve) => {
       setConfirmState({ show: true, message, onConfirm: resolve });
@@ -77,10 +75,8 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
     try {
       const headers = ["Date", "Time", "Amount", "Category", "Payment", "Note"];
 
-      // 1. Sort chronologically
       const sortedExpenses = [...expenses].sort((a, b) => parseDate(b) - parseDate(a));
 
-      // 2. Map rows safely
       const rows = sortedExpenses.map((exp) => {
         const d = parseDate(exp);
 
@@ -89,7 +85,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
         const safePayment = exp.payment_method || "Online";
         const safeNote = `"${(exp.note || "").replace(/"/g, '""')}"`;
 
-        // Graceful fallback for completely corrupt data
         if (isNaN(d.getTime())) {
           return ["Invalid Date", "--:--", safeAmount, safeCategory, safePayment, safeNote];
         }
@@ -160,7 +155,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
         <ThemeToggle />
       </header>
 
-      {/* Identity — original big rounded avatar with badge */}
       <section className="text-center mb-6">
         <div className="relative inline-block">
           <div className="absolute inset-0 rounded-[2.5rem] bg-accent-soft blur-2xl" aria-hidden="true" />
@@ -180,7 +174,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
         </p>
       </section>
 
-      {/* Stats */}
       <section className="grid grid-cols-3 gap-3 mb-4">
         {[
           { label: "Month", value: inr(monthTotal) },
@@ -194,7 +187,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
         ))}
       </section>
 
-      {/* Auth */}
       <section className="mb-6">
         {!user ? (
           <div className="card rounded-[2rem] p-5">
@@ -226,7 +218,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
         )}
       </section>
 
-      {/* Settings */}
       <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted mb-2 px-2">Account</h2>
       <div className="card rounded-[2rem] overflow-hidden divide-y divide-line mb-5">
         <div className="p-4">
@@ -312,7 +303,6 @@ export default function Profile({ expenses = [], resetData, user, onLogout }) {
 
       <p className="text-center text-xs text-muted">Expensio v4</p>
 
-      {/* ✅ CUSTOM MODAL OVERLAY (bottom sheet) */}
       <AnimatePresence>
         {confirmState.show && (
           <motion.div

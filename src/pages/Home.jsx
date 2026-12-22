@@ -29,7 +29,6 @@ const AnimatedNumber = ({ value }) => {
 export default function Home({ expenses = [], username }) {
   const [showTotal, setShowTotal] = useState(false);
 
-  // ✅ State to toggle Cash/Online split between month and all time
   const [isPaymentMonthly, setIsPaymentMonthly] = useState(false);
 
   const today = new Date();
@@ -49,7 +48,6 @@ export default function Home({ expenses = [], username }) {
 
   const todayTotal = expenses.reduce((sum, e) => sameDay(parseDate(e), today) ? sum + Number(e.amount) : sum, 0);
 
-  // Last 7 days for the mini chart (today on the right)
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(today);
     d.setDate(today.getDate() - (6 - i));
@@ -124,7 +122,6 @@ export default function Home({ expenses = [], username }) {
     ? topItemEntry[0].charAt(0).toUpperCase() + topItemEntry[0].slice(1)
     : "";
 
-  // ✅ Calculate BOTH Monthly and All-Time Payment splits
   const paymentStats = expenses.reduce((acc, exp) => {
     const method = exp.payment_method || "Online";
     const amt = Number(exp.amount) || 0;
@@ -149,7 +146,7 @@ export default function Home({ expenses = [], username }) {
   try {
     savedName = localStorage.getItem("username") || "";
   } catch {
-    // storage blocked → fall back to email / "Welcome"
+    // storage blocked; fall back to email
   }
   const displayName = savedName || (username && username !== "Guest" ? username.split("@")[0] : "Welcome");
   const hour = today.getHours();
@@ -164,7 +161,6 @@ export default function Home({ expenses = [], username }) {
         description="Track your daily expenses, manage money, and gain insights with Expensio."
       />
 
-      {/* Header — original "Dashboard / Expensio." wordmark */}
       <header className="flex justify-between items-center mb-7 px-1">
         <div className="min-w-0">
           <p className={label}>{greeting}{savedName ? `, ${displayName}` : ""}</p>
@@ -184,7 +180,6 @@ export default function Home({ expenses = [], username }) {
         </div>
       </header>
 
-      {/* Hero — one big number (tap to switch month / lifetime) + 7-day chart */}
       <section className="card rounded-[2.5rem] p-6 mb-4 relative overflow-hidden">
         <div className="absolute -left-16 -top-16 w-56 h-56 rounded-full bg-accent-soft blur-3xl pointer-events-none" />
         <button
@@ -229,7 +224,6 @@ export default function Home({ expenses = [], username }) {
         </div>
       </section>
 
-      {/* Tiles — same simple 2×2 as the original */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="card rounded-[2rem] p-5 flex flex-col justify-between min-h-28">
           <p className={label}>Today</p>
@@ -240,7 +234,6 @@ export default function Home({ expenses = [], username }) {
           <p className="font-display text-2xl font-bold tabular-nums truncate">{expenses.length}</p>
         </div>
 
-        {/* Cash / Online — tap either to switch month ↔ all time */}
         {[
           { name: "Cash", value: displayCash, Icon: Wallet, tone: "text-cash dark:text-emerald-400" },
           { name: "Online", value: displayOnline, Icon: CreditCard, tone: "text-accent" },
@@ -265,7 +258,6 @@ export default function Home({ expenses = [], username }) {
         ))}
       </div>
 
-      {/* Top spending */}
       {topItemEntry && (() => {
         const normalized = normalizeCategory({
           category: topItemEntry[0],
@@ -304,7 +296,6 @@ export default function Home({ expenses = [], username }) {
         );
       })()}
 
-      {/* Empty state: invite to add the first expense */}
       {expenses.length === 0 && (
         <div className="card border-dashed rounded-[2rem] p-8 text-center">
           <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-accent-soft text-accent flex items-center justify-center"><Receipt size={24} /></div>

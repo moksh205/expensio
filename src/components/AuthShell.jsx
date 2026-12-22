@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
-// 🔹 Shared layout for Login / Reset / Update password / 404 so they all match
 export default function AuthShell({ backTo = "/profile", backLabel = "Back", icon, title, subtitle, children, footer }) {
   return (
     <div className="min-h-dvh px-5 pt-safe max-w-md mx-auto flex flex-col" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>

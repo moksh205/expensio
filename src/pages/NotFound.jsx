@@ -3,7 +3,6 @@ import { Compass } from "lucide-react";
 import SEO from "../components/SEO";
 import AuthShell from "../components/AuthShell";
 
-// 🔹 Shown for any unknown URL (used to be a blank page)
 export default function NotFound() {
   const navigate = useNavigate();
   return (

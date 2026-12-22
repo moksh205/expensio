@@ -7,7 +7,6 @@ const STYLES = {
   info: { icon: Info, color: "text-accent" },
 };
 
-// 🔹 One toast look for the whole app
 export default function Toast({ show, message, sub, type = "success" }) {
   const { icon: Icon, color } = STYLES[type] || STYLES.info;
 
