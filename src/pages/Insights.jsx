@@ -214,8 +214,8 @@ function Chat({ expenses }) {
   };
 
   return (
-    <div className="card rounded-[2rem] p-4">
-      <div className="space-y-3 min-h-40 max-h-[48vh] overflow-y-auto pr-1">
+    <div className="card rounded-[2rem] p-4 flex flex-col h-[calc(100dvh-17rem)] min-h-[26rem]">
+      <div className="flex-1 min-h-0 space-y-3 overflow-y-auto pr-1">
         {msgs.length === 0 && (
           <div className="text-center py-4">
             <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-accent-soft text-accent flex items-center justify-center"><MessageCircle size={22} /></div>
@@ -224,7 +224,7 @@ function Chat({ expenses }) {
             <div className="flex flex-col gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)} disabled={!expenses.length}
-                  className="text-xs text-left px-4 py-2.5 rounded-2xl bg-surface-2 border border-line disabled:opacity-50 active:scale-[0.98] transition-transform">
+                  className="text-sm text-left px-4 py-3 rounded-2xl bg-surface-2 border border-line disabled:opacity-50 active:scale-[0.98] transition-transform">
                   {s}
                 </button>
               ))}
@@ -234,12 +234,12 @@ function Chat({ expenses }) {
         {msgs.map((m, i) =>
           m.role === "user" ? (
             <div key={i} className="flex justify-end">
-              <p className="max-w-[85%] rounded-2xl rounded-br-md bg-linear-to-br from-primary to-primary-2 text-on-primary text-sm px-4 py-2.5">{m.text}</p>
+              <p className="max-w-[85%] rounded-2xl rounded-br-md bg-linear-to-br from-primary to-primary-2 text-on-primary text-[15px] px-4 py-2.5">{m.text}</p>
             </div>
           ) : m.role === "error" ? (
             <p key={i} role="alert" className="text-sm text-red-500">{m.text}</p>
           ) : (
-            <div key={i} className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3 text-sm leading-relaxed space-y-1.5">
+            <div key={i} className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3 text-[15px] leading-relaxed space-y-2">
               {toLines(m.text).map((l, j) => (
                 <p key={j} className="flex gap-2"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" /><span><Money text={l} /></span></p>
               ))}
@@ -263,13 +263,13 @@ function Chat({ expenses }) {
           maxLength={300}
           placeholder="Ask anything…"
           aria-label="Ask about your spending"
-          className="flex-1 min-w-0 min-h-11 px-4 rounded-full bg-surface-2 border border-line text-sm outline-none focus:border-accent"
+          className="flex-1 min-w-0 min-h-12 px-4 rounded-full bg-surface-2 border border-line text-base outline-none focus:border-accent"
         />
         <button
           type="submit"
           aria-label="Send"
           disabled={loading || !q.trim() || expenses.length === 0}
-          className="w-11 h-11 shrink-0 rounded-full bg-linear-to-br from-primary to-primary-2 text-on-primary flex items-center justify-center disabled:opacity-50 active:scale-95 transition-transform"
+          className="w-12 h-12 shrink-0 rounded-full bg-linear-to-br from-primary to-primary-2 text-on-primary flex items-center justify-center disabled:opacity-50 active:scale-95 transition-transform"
         >
           <Send size={16} />
         </button>
@@ -296,7 +296,7 @@ export default function Insights({ expenses = [] }) {
         <ThemeToggle />
       </header>
 
-      <Snapshot expenses={expenses} />
+      {tab !== "ask" && <Snapshot expenses={expenses} />}
 
       <div role="tablist" className="glass rounded-full p-1 flex mb-4 border border-line">
         {TABS.map(({ id, label, Icon }) => {
@@ -333,9 +333,9 @@ export default function Insights({ expenses = [] }) {
         </motion.div>
       </AnimatePresence>
 
-      <p className="text-xs text-muted text-center mt-5 px-4">
+      {tab !== "ask" && <p className="text-xs text-muted text-center mt-5 px-4">
         Sends a summary of your expenses to an AI service. Advice is a guide, not financial advice.
-      </p>
+      </p>}
     </div>
   );
 }
